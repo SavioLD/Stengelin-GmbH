@@ -144,9 +144,17 @@ Bewusst **nicht** verwendet: Fotos mit Firmen-Polos/-Logo und Teamfotos.
 Kommen eigene Fotos dazu: in `bilder/` ablegen, in `MOTIVE` in
 `werbemittel/fachkraefte-kompass/build.mjs` den Dateinamen tauschen, neu rendern.
 
-Karriereseite: liegt `bilder/hero.jpg` vor, nutzt die Seite es automatisch als
-Hero-Foto. Aktuell gibt es keins, der Hero zeigt den blaugrauen Verlauf mit
-Logo-Motiv.
+Auf der **Karriereseite** (web-optimierte Fassungen derselben Fotos):
+
+| Datei | Stelle auf der Seite | Quelle |
+|-------|----------------------|--------|
+| `hero.jpg` (2200 × 920) | Hero, Foto rechts neben dem Text | `PS5X6165.jpg`, links weich auslaufend |
+| `stelle.jpg` | Foto-Banner oben in der Stellen-Karte | `PS5X6669-scaled.jpg` |
+| `midcta.jpg` | Hintergrund „Mazatrol ist deine Sprache?“ | `frasen-stengelin-scaled.jpg` |
+
+`hero.jpg` wird automatisch erkannt (fehlt es, zeigt der Hero den blaugrauen
+Verlauf). Banner und Mid-CTA sind CSS-Hintergründe mit fester Höhe – beim
+Nachladen verschiebt sich nichts, das Formular bleibt ruhig.
 
 ## Werbemittel (Absender Fachkräfte Kompass)
 

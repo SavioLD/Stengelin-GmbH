@@ -14,5 +14,6 @@ Fotos von stengelin-gmbh.de für die Werbemittel (PS5X*.jpg,
 Qualitaetssicherung.jpg, frasen-stengelin-scaled.jpg): siehe README, Abschnitt
 „Bildmaterial“.
 
-Liegt bilder/hero.jpg vor, nutzt die Seite es automatisch als Hero-Foto.
-Ohne Foto zeigt der Hero den blaugrauen Verlauf mit Logo-Motiv.
+Karriereseite: hero.jpg (Hero), stelle.jpg (Stellen-Karte), midcta.jpg
+(Mid-CTA) – web-optimierte Fassungen der Website-Fotos. hero.jpg wird
+automatisch erkannt; ohne Datei zeigt der Hero den blaugrauen Verlauf.
