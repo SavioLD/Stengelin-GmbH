@@ -134,7 +134,7 @@ const FORMATE = {
   '4x5':  { w:1080, h:1350, suffix:'4x5_1080x1350',  rand:36, oben:40,  unten:36,  logoH:34, headPx:84, jobPx:62, subPx:28, faktPx:26, ctaPx:29, listePx:29, pad:44, karteTitel:28, stoerer:280, mitSub:false, fotoMinTop:540 },
   '9x16': { w:1080, h:1920, suffix:'9x16_1080x1920', rand:36, oben:272, unten:330, logoH:38, headPx:86, jobPx:64, subPx:30, faktPx:27, ctaPx:31, listePx:31, pad:48, karteTitel:29, stoerer:300, mitSub:true,  fotoMinTop:800, reels:1250 },
   /* Querformat 1,91 : 1 für Facebook- und Instagram-Feed: Text links, Foto randlos rechts */
-  'quer': { w:1920, h:1005, suffix:'quer_1920x1005', quer:true, fotoBreite:1000, padX:80, padY:64, rand:80, oben:64, unten:64, logoH:40, headPx:100, jobPx:62, subPx:28, faktPx:23, ctaPx:29, listePx:27, pad:50, karteTitel:27, stoerer:284, mitSub:true }
+  'quer': { w:1920, h:1005, suffix:'quer_1920x1005', quer:true, fotoBreite:1000, padX:80, padY:64, rand:80, oben:64, unten:64, logoH:40, headPx:100, jobPx:62, subPx:28, faktPx:24, ctaPx:29, listePx:28, pad:50, karteTitel:27, stoerer:284, mitSub:true }
 };
 
 /* ---------- Template ---------- */
@@ -154,7 +154,7 @@ function creativeHtml(m, fk, f, headPx){
   const karte  = `<div class="karte"><span class="k-icon">${svg(m.karte.icon)}</span><span class="k-text"><strong>${m.karte.titel}</strong><span>${m.karte.text}</span></span></div>`;
   const fakten = m.fakten ? `<div class="fakten">${m.fakten.map(x => `<span>${HAKEN_KREIS}${x}</span>`).join('')}</div>` : '';
   const liste  = m.liste ? `<ol class="liste">${m.liste.map(x => `<li><span class="nr">${svg('haken')}</span><span>${x}</span></li>`).join('')}</ol>` : '';
-  const sub    = f.mitSub && m.sub ? `<p class="sub">${m.sub.replace(/(Urlaubs- und|Weihnachtsgeld:)/g, '<span class="nw">$1</span>')}</p>` : '';
+  const sub    = f.mitSub && m.sub ? `<p class="sub">${m.sub.replace(/bis zu (\d+) %/g, 'bis\u00a0zu\u00a0$1\u00a0%').replace(/jeden Monat/g, 'jeden\u00a0Monat').replace(/ – /g, '\u00a0– ').replace(/(Urlaubs- und|Weihnachtsgeld:)/g, '<span class="nw">$1</span>')}</p>` : '';
 
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
 ${FONT}
@@ -202,7 +202,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;color:${FK.weiss};background:${T
 h1{margin-top:${Math.round(f.pad*.2)}px;font-weight:800;font-size:${headPx}px;line-height:1.02;letter-spacing:-.035em}
 h1 .hl{color:${T.hl}}
 .nw{white-space:nowrap}
-.sub{margin-top:${Math.round(f.pad*.4)}px;font-weight:500;font-size:${f.subPx}px;line-height:1.4;color:${T.sub}}
+.sub{margin-top:${Math.round(f.pad*.4)}px;font-weight:500;font-size:${f.subPx}px;line-height:1.4;color:${T.sub};text-wrap:pretty}
 .fakten{display:flex;flex-wrap:wrap;gap:12px 12px;margin-top:${Math.round(f.pad*.5)}px;font-weight:800;font-size:${f.faktPx}px;color:#fff}
 .fakten span{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:${Math.round(f.faktPx*.36)}px ${Math.round(f.faktPx*.7)}px ${Math.round(f.faktPx*.36)}px ${Math.round(f.faktPx*.42)}px;border-radius:999px;
   background:${T.chipBg};border:1.5px solid ${T.chipRand}}
