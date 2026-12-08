@@ -12,7 +12,8 @@ Bewerbung (Formular) → FAQ → Footer, dazu Sticky-CTA auf Mobil.
 ## Inhalt
 
 - `index.html` – die komplette Seite (self-contained, kein Build-Schritt)
-- `bilder/` – Logo, Favicon; hier kommt das Bildmaterial hin
+- `bilder/` – Logo, Favicon und die Fotos für die Werbemittel
+- `werbemittel/` – Meta-Creatives, Facebook-Bilder, Anzeigentexte (s. u.)
 - `.nojekyll` – GitHub Pages liefert die Dateien 1:1 aus
 
 Live: `https://saviold.github.io/Stengelin-GmbH/`
@@ -128,10 +129,65 @@ Optional: `WEB3FORMS_KEY` für eine E-Mail-Benachrichtigung je Bewerbung
 
 ## Bildmaterial
 
-Fotos in `bilder/` hochladen (Dateinamen egal). Danach werden sie eingebunden:
-Hero-Foto (als `bilder/hero.jpg` wird es automatisch erkannt), Creatives,
-Facebook-Bilder. Bis dahin zeigt der Hero den blaugrauen Verlauf mit
+Es wurde kein eigenes Bildmaterial hochgeladen. Für die Werbemittel stammen
+die Fotos deshalb von **stengelin-gmbh.de** (Originale, nur verkleinert).
+Bewusst **nicht** verwendet: Fotos mit Firmen-Polos/-Logo und Teamfotos.
+
+| Datei | Motiv | verwendet in |
+|-------|-------|--------------|
+| `PS5X6165.jpg` | Dreher an der Mazatrol-Matrix-Steuerung | Creative 01, FB-Titelbild |
+| `Qualitaetssicherung.jpg` | Prüfen mit dem Messschieber | Creative 02 |
+| `frasen-stengelin-scaled.jpg` | Werkzeugrevolver im Drehzentrum | Creative 03 |
+| `PS5X5712.jpg` | Messen am KMG | Creative 04 |
+| `PS5X6669-scaled.jpg` | Fertigungshalle | Creative 05 |
+| `PS5X6209-1.jpg` | gedrehte Ringe | Creative 06 |
+
+Kommen eigene Fotos dazu: in `bilder/` ablegen, in `MOTIVE` in
+`werbemittel/fachkraefte-kompass/build.mjs` den Dateinamen tauschen, neu rendern.
+
+Karriereseite: liegt `bilder/hero.jpg` vor, nutzt die Seite es automatisch als
+Hero-Foto. Aktuell gibt es keins, der Hero zeigt den blaugrauen Verlauf mit
 Logo-Motiv.
+
+## Werbemittel (Absender Fachkräfte Kompass)
+
+Die Anzeigen laufen im Design und im Namen von **Fachkräfte Kompass**
+(Nachtblau `#0F1B2D`, Blau `#2B59C3`, Hellblau `#7FA2F0`, Plus Jakarta Sans,
+Original-Wortmarke). Kein Name und kein Logo von Stengelin, der Arbeitgeber
+heißt „Familienbetrieb am Bodensee“.
+
+**Das eine krasse Benefit** sitzt als großer, gedrehter Hellblau-Störer auf
+jedem Motiv: **13 Monatslöhne pro Jahr** (12 + 0,5 Urlaubsgeld +
+0,5 Weihnachtsgeld). Damit die übrigen Benefits nicht untergehen, trägt jedes
+Motiv zusätzlich eine weiße Benefit-Karte und eine Reihe Benefit-Chips;
+Motiv 06 listet acht Benefits.
+
+| Motiv | Headline | Benefit-Karte |
+|-------|----------|---------------|
+| 01 | 13 Monatslöhne. Jedes Jahr. | Bis 5 % Zulage – Ø 3,5 % |
+| 02 | Gute Teile. Gutes Geld. | Urlaubs- & Weihnachtsgeld je 0,5 Monatslohn |
+| 03 | Mazatrol ist deine Sprache? | Mazatrol Matrix & Smooth |
+| 04 | 30 Tage Urlaub. Plus 8. | + 8 Tage aus Überstunden |
+| 05 | Arbeiten, wo andere Urlaub machen. | Familienbetrieb am Bodensee, ~80 Kolleg:innen |
+| 06 | Das bekommst du: (8 Benefits) | JobRad |
+
+Dateien (je Motiv drei Formate):
+
+- `werbemittel/meta/<motiv>_4x5_1080x1350.png` – Feed
+- `werbemittel/meta/<motiv>_9x16_1080x1920.png` – Stories/Reels; oben 250 px
+  und unten 330 px ohne Text, Headline endet über der Reels-Linie y 1250
+- `werbemittel/meta/<motiv>_quer_1920x1005.png` – Feed 1,91 : 1
+- `werbemittel/facebook/profilbild_1080x1080.png` – Wortmarke mittig, rund-sicher
+- `werbemittel/facebook/titelbild_1640x856.png` – Inhalt in der Safe Zone
+  1092 × 616, unten rechts frei
+- `werbemittel/werbetexte.txt` – 3 Anzeigentext-Varianten, mit jedem Motiv
+  kombinierbar
+
+Neu rendern (prüft Überlauf, Störer-Überdeckung, Reels-Zone, Safe Zones):
+
+```bash
+node werbemittel/fachkraefte-kompass/build.mjs --check
+```
 
 ## Noch zu prüfen
 

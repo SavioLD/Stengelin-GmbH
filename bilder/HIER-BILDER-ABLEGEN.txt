@@ -10,5 +10,9 @@ Bereits vorhanden (von stengelin-gmbh.de übernommen, unverändert):
 - stengelin_logo_weiss.png  Original-Logo mit weißem Schriftzug (Hero, Footer)
 - favicon-32.png / apple-touch-icon.png  Website-Icon
 
+Fotos von stengelin-gmbh.de für die Werbemittel (PS5X*.jpg,
+Qualitaetssicherung.jpg, frasen-stengelin-scaled.jpg): siehe README, Abschnitt
+„Bildmaterial“.
+
 Liegt bilder/hero.jpg vor, nutzt die Seite es automatisch als Hero-Foto.
 Ohne Foto zeigt der Hero den blaugrauen Verlauf mit Logo-Motiv.

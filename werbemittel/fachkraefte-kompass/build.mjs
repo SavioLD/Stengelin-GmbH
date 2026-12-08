@@ -1,0 +1,417 @@
+/* =====================================================================
+   CREATIVE-GENERATOR · Absender FACHKRÄFTE KOMPASS
+   Stelle: CNC-Dreher (m/w/d) · Deggenhausertal (Bodensee)
+   ---------------------------------------------------------------------
+   Die Anzeigen laufen im Namen von Fachkräfte Kompass – kein Logo und
+   kein Name des Arbeitgebers. Der Arbeitgeber heißt nur
+   „Familienbetrieb am Bodensee“. Bildmaterial: Fotos aus ../../bilder/
+   (von stengelin-gmbh.de, ohne Firmenaufdrucke ausgewählt).
+
+   Design wie die übrigen Fachkräfte-Kompass-Creatives:
+     - Nachtblau #0F1B2D, Blau #2B59C3, Hellblau #7FA2F0
+     - Plus Jakarta Sans, Headline 800
+     - Original-Logo (logo-fachkraefte-kompass.svg, einfarbig)
+     - Bahn-Kreise, „Neuer Treffer“ mit Punkt, weiße Info-Karte,
+       Haken-Fakten
+   Hochformat: Foto randlos über die volle Breite, Text als schwebende
+   Karte darüber, runder Störer „13 Monatslöhne pro Jahr“ auf jedem Motiv.
+   Gegenüber der Vorlage verstärkt: größerer Störer, größere Stelle,
+   kräftigere Benefit-Fakten.
+
+     node werbemittel/fachkraefte-kompass/build.mjs           alles rendern
+     node werbemittel/fachkraefte-kompass/build.mjs --check   + Safe-Zone-Vorschau
+                                                              in .check/ (nicht im Repo)
+   ===================================================================== */
+
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { readFileSync, existsSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const HERE  = dirname(fileURLToPath(import.meta.url));
+const ROOT  = join(HERE, '..', '..');
+const META  = join(HERE, '..', 'meta');
+const FB    = join(HERE, '..', 'facebook');
+const TMP   = join(HERE, '.render.html');
+const CHECK = process.argv.includes('--check');
+const CHECK_DIR = join(HERE, '.check');
+
+/* ---------- Marke ---------- */
+const FK = {
+  nacht: '#0F1B2D', nacht2: '#18273F', blau: '#2B59C3', blauDunkel: '#23488F',
+  hellblau: '#7FA2F0', hellblauTxt: '#A9C0F6', blauHell: '#C9D8FA',
+  text2: '#4A5568', weiss: '#FFFFFF'
+};
+const FONT = `@font-face{font-family:'Plus Jakarta Sans';font-weight:400 800;font-display:block;src:url(data:font/woff2;base64,${readFileSync(join(HERE, 'fonts', 'plus-jakarta-sans-var.woff2')).toString('base64')}) format('woff2')}`;
+const LOGO_SVG = readFileSync(join(HERE, 'logo-fachkraefte-kompass.svg'), 'utf8').replace(/<!--.*?-->\s*/s, '').replace('<svg ', '<svg class="logo" ');
+const LOGO_RATIO = 9674 / 990;
+
+function bild(name){
+  if (!existsSync(join(ROOT, 'bilder', name))) throw new Error(`Bild fehlt: ${name}`);
+  return '../../bilder/' + encodeURIComponent(name);
+}
+
+/* ---------- Stelle, Ort, Störer ---------- */
+const JOB    = 'CNC-Dreher <span class="mwd">(m/w/d)</span>';
+const ORT    = 'Neuer Treffer · Deggenhausertal';
+/* Störer = das eine „krasse“ Benefit: 12 Monatslöhne + Urlaubsgeld (0,5)
+   + Weihnachtsgeld (0,5) = 13 Monatslöhne pro Jahr. */
+const STOERER = { gross: '13', mitte: 'Monatslöhne', pill: 'pro Jahr' };
+
+/* ---------- Icons ---------- */
+const ICON = {
+  geld:    '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',
+  prozent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  sonne:   '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+  zahnrad: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  rad:     '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>',
+  pin:     '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  haken:   '<path d="M20 6 9 17l-5-5"/>',
+  pfeil:   '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+};
+const svg = (name, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
+const HAKEN_KREIS = `<svg class="hk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>`;
+const BAHNEN = `<svg class="bahnen" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="400" cy="400" r="170"/><circle cx="400" cy="400" r="270"/><circle cx="400" cy="400" r="375"/></g><circle class="p" cx="591" cy="209" r="10"/><circle cx="139" cy="470" r="6" fill="currentColor"/></svg>
+<svg class="bahnen2" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="400" cy="400" r="270"/><circle cx="400" cy="400" r="375"/></g></svg>`;
+
+/* ---------- Motive ----------
+   Alle Aussagen 1:1 aus dem Briefing (Benefits + Details) bzw. von
+   stengelin-gmbh.de (Familienbetrieb, ~80 Mitarbeitende, Bodensee). */
+const MOTIVE = [
+  {
+    datei: '01-13-monatsloehne', theme: 'nacht',
+    foto: 'PS5X6165.jpg', pos: { '4x5': '40% 35%', '9x16': '47% 40%', quer: '42% 40%' },
+    karte: { icon: 'prozent', titel: 'Bis 5 % Zulage', text: 'jeden Monat · im Schnitt 3,5 %' },
+    head: '13 Monatslöhne.<br><span class="hl">Jedes Jahr.</span>',
+    sub: 'Urlaubs- und Weihnachtsgeld: je ein halber Monatslohn obendrauf.',
+    fakten: ['Ø 3,5 % Zulage', '30 Tage Urlaub', 'JobRad']
+  },
+  {
+    datei: '02-gute-teile-gutes-geld', theme: 'blau',
+    foto: 'Qualitaetssicherung.jpg', pos: { '4x5': '45% 50%', '9x16': '42% 50%', quer: '45% 50%' },
+    karte: { icon: 'geld', titel: 'Urlaubs- &amp; Weihnachtsgeld', text: 'je 0,5 Monatslohn' },
+    head: 'Gute Teile.<br><span class="hl">Gutes Geld.</span>',
+    sub: 'Deine Qualität zahlt sich aus: bis zu 5 % Leistungszulage – jeden Monat.',
+    fakten: ['Ø 3,5 % Zulage', '30 + 8 Tage frei', 'Essenszuschuss']
+  },
+  {
+    datei: '03-mazatrol', theme: 'nacht',
+    foto: 'frasen-stengelin-scaled.jpg', pos: { '4x5': '50% 40%', '9x16': '50% 35%', quer: '50% 45%' },
+    karte: { icon: 'zahnrad', titel: 'Mazatrol Matrix &amp; Smooth', text: 'an modernen Mazak-Drehzentren' },
+    head: 'Mazatrol ist<br><span class="hl">deine Sprache?</span>',
+    sub: 'Dann richte ein, fahr die Maschine und prüf deine Teile selbst.',
+    fakten: ['Ø 3,5 % Zulage', '30 + 8 Tage frei', 'JobRad']
+  },
+  {
+    datei: '04-30-plus-8-tage', theme: 'blau',
+    foto: 'PS5X5712.jpg', pos: { '4x5': '45% 45%', '9x16': '55% 45%', quer: '55% 45%' },
+    karte: { icon: 'sonne', titel: '+ 8 Tage aus Überstunden', text: 'zusätzlich zu 30 Tagen Urlaub' },
+    head: '30 Tage Urlaub.<br><span class="hl">Plus 8.</span>',
+    sub: 'Und fürs Wegfahren gibt’s Urlaubsgeld: ein halber Monatslohn obendrauf.',
+    fakten: ['Ø 3,5 % Zulage', 'JobRad', 'Essenszuschuss']
+  },
+  {
+    datei: '05-wo-andere-urlaub-machen', theme: 'nacht',
+    foto: 'PS5X6669-scaled.jpg', pos: { '4x5': '50% 45%', '9x16': '40% 45%', quer: '45% 45%' },
+    karte: { icon: 'pin', titel: 'Familienbetrieb am Bodensee', text: 'rund 80 Kolleginnen und Kollegen' },
+    head: 'Arbeiten, wo andere<br><span class="hl">Urlaub machen.</span>',
+    sub: 'Deggenhausertal, wenige Kilometer vom Bodensee – Familienbetrieb seit 1949.',
+    fakten: ['Ø 3,5 % Zulage', '30 + 8 Tage frei', 'JobRad']
+  },
+  {
+    datei: '06-alle-benefits', theme: 'blau',
+    foto: 'PS5X6209-1.jpg', pos: { '4x5': '50% 50%', '9x16': '50% 50%', quer: '50% 50%' },
+    karte: { icon: 'rad', titel: 'JobRad', text: 'für Arbeitsweg und Freizeit' },
+    head: '<span class="hl">Das bekommst du:</span>',
+    liste: ['13 Monatslöhne', 'Bis 5 % Zulage', '30 + 8 Tage frei', 'Essenszuschuss', 'JobRad', 'Betriebl. Altersvorsorge', 'Krankenzusatzversicherung', 'Angepasster Gehörschutz']
+  }
+];
+
+/* ---------- Formate ----------
+   9:16: oben 250 px / unten 330 px überdecken Stories/Reels – dort nur
+   Foto bzw. Fläche, kein Text. In Reels liegt das Overlay (Profil, Caption,
+   Button) zusätzlich ab ca. y 1250: Stelle und Headline enden darüber,
+   darunter nur Unterzeile, Fakten und CTA. */
+const FORMATE = {
+  '4x5':  { w:1080, h:1350, suffix:'4x5_1080x1350',  rand:36, oben:40,  unten:36,  logoH:34, headPx:84, jobPx:62, subPx:28, faktPx:26, ctaPx:29, listePx:25, pad:44, karteTitel:28, stoerer:280, mitSub:false, fotoMinTop:540 },
+  '9x16': { w:1080, h:1920, suffix:'9x16_1080x1920', rand:36, oben:272, unten:330, logoH:38, headPx:86, jobPx:64, subPx:30, faktPx:27, ctaPx:31, listePx:27, pad:48, karteTitel:29, stoerer:300, mitSub:true,  fotoMinTop:800, reels:1250 },
+  /* Querformat 1,91 : 1 für Facebook- und Instagram-Feed: Text links, Foto randlos rechts */
+  'quer': { w:1920, h:1005, suffix:'quer_1920x1005', quer:true, fotoBreite:1000, padX:80, padY:64, rand:80, oben:64, unten:64, logoH:40, headPx:100, jobPx:62, subPx:28, faktPx:23, ctaPx:29, listePx:25, pad:50, karteTitel:27, stoerer:284, mitSub:true }
+};
+
+/* ---------- Template ---------- */
+function stoererHtml(){
+  return `<div class="stoerer"><b>${STOERER.gross}</b><em>${STOERER.mitte}</em><small>${STOERER.pill}</small></div>`;
+}
+
+function creativeHtml(m, fk, f, headPx){
+  const blau = m.theme === 'blau';
+  const T = blau
+    ? { bg: FK.blau, hl: FK.nacht, sub: '#E4EBFB', label: FK.weiss, rand: 'rgba(255,255,255,.28)', bahnen: 'rgba(255,255,255,.16)',
+        ctaBg: FK.weiss, ctaTxt: FK.blau, faktIcon: FK.weiss, chipBg: 'rgba(15,27,45,.22)', chipRand: 'rgba(255,255,255,.38)', fakt: FK.weiss, mwd: FK.blauHell, job: FK.weiss }
+    : { bg: FK.nacht, hl: FK.hellblau, sub: '#D3DBE8', label: FK.hellblauTxt, rand: 'rgba(127,162,240,.35)', bahnen: 'rgba(127,162,240,.2)',
+        ctaBg: FK.hellblau, ctaTxt: FK.nacht, faktIcon: FK.hellblau, chipBg: 'rgba(127,162,240,.16)', chipRand: 'rgba(127,162,240,.45)', fakt: '#E6ECF6', mwd: FK.hellblauTxt, job: FK.weiss };
+  const S = f.stoerer;
+
+  const karte  = `<div class="karte"><span class="k-icon">${svg(m.karte.icon)}</span><span class="k-text"><strong>${m.karte.titel}</strong><span>${m.karte.text}</span></span></div>`;
+  const fakten = m.fakten ? `<div class="fakten">${m.fakten.map(x => `<span>${HAKEN_KREIS}${x}</span>`).join('')}</div>` : '';
+  const liste  = m.liste ? `<ol class="liste">${m.liste.map(x => `<li><span class="nr">${svg('haken')}</span><span>${x}</span></li>`).join('')}</ol>` : '';
+  const sub    = f.mitSub && m.sub ? `<p class="sub">${m.sub.replace(/(Urlaubs- und|Weihnachtsgeld:)/g, '<span class="nw">$1</span>')}</p>` : '';
+
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+${FONT}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:${f.w}px;height:${f.h}px}
+body{font-family:'Plus Jakarta Sans',sans-serif;color:${FK.weiss};background:${T.bg};position:relative;overflow:hidden}
+.bahnen2{position:absolute;width:${Math.round(f.w*1.1)}px;height:${Math.round(f.w*1.1)}px;left:-${Math.round(f.w*.6)}px;bottom:-${Math.round(f.w*.62)}px;color:${T.bahnen};z-index:0}
+
+/* Foto randlos, volle Breite, von oben bis hinter die Text-Karte */
+.foto{position:absolute;left:0;right:0;top:0;height:900px;z-index:1;
+  background:url('${bild(m.foto)}') ${m.pos[fk]}/cover no-repeat;
+  filter:brightness(${m.hell || 1.05}) saturate(1.1) contrast(1.04)}
+
+.logo-pill{position:absolute;z-index:4;left:${f.rand}px;top:${f.oben}px;background:${FK.nacht};border-radius:16px;
+  padding:${Math.round(f.logoH*.5)}px ${Math.round(f.logoH*.72)}px;box-shadow:0 18px 40px -18px rgba(0,0,0,.55)}
+.logo{display:block;height:${f.logoH}px;width:${Math.round(f.logoH*LOGO_RATIO)}px;color:#fff}
+
+.karte{position:absolute;z-index:4;left:${f.rand + 20}px;top:0;display:flex;gap:18px;align-items:center;background:#fff;color:${FK.nacht};
+  padding:18px 30px 18px 18px;border-radius:20px;box-shadow:0 24px 50px -18px rgba(0,0,0,.5)}
+.k-icon{flex:none;display:grid;place-items:center;width:70px;height:70px;border-radius:16px;background:${FK.blau};color:#fff}
+.k-icon svg{width:32px;height:32px}
+.k-text{display:flex;flex-direction:column;line-height:1.25}
+.k-text strong{font-size:${f.karteTitel}px;font-weight:800;letter-spacing:-.01em}
+.k-text span{font-size:${Math.round(f.karteTitel*.76)}px;color:${FK.text2};font-weight:600}
+
+/* Störer: das eine „krasse“ Benefit – Hellblau gefüllt, leicht gedreht, damit er auf Foto und Fläche knallt */
+.stoerer{position:absolute;z-index:5;right:${f.rand - 10}px;top:0;width:${S}px;height:${S}px;border-radius:50%;transform:rotate(-7deg);
+  background:${FK.hellblau};color:${FK.nacht};border:${Math.round(S*.022)}px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 0 0 ${Math.round(S*.05)}px rgba(127,162,240,.38),0 30px 60px -18px rgba(0,0,0,.7)}
+.stoerer b{font-weight:800;font-size:${Math.round(S*.46)}px;line-height:.84;letter-spacing:-.06em;color:${FK.nacht};margin-right:${Math.round(S*.02)}px}
+.stoerer em{font-style:normal;margin-top:${Math.round(S*.01)}px;font-weight:800;font-size:${Math.round(S*.122)}px;line-height:1;letter-spacing:-.025em;color:${FK.nacht}}
+.stoerer small{margin-top:${Math.round(S*.045)}px;font-weight:800;font-size:${Math.round(S*.074)}px;letter-spacing:.03em;text-transform:uppercase;
+  background:${FK.nacht};color:#fff;padding:${Math.round(S*.022)}px ${Math.round(S*.065)}px;border-radius:999px}
+
+/* Text-Karte */
+.panel{position:absolute;z-index:3;left:${f.rand}px;right:${f.rand}px;bottom:${f.unten}px;background:${T.bg};border:1.5px solid ${T.rand};
+  border-radius:34px;padding:${f.pad}px ${f.pad}px ${f.pad}px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.55)}
+.panel > *{position:relative;z-index:1}
+.panel .bahnen{position:absolute;z-index:0;width:700px;height:700px;right:-300px;top:-330px;color:${T.bahnen}}
+.panel .bahnen .p{fill:${blau ? FK.weiss : FK.hellblau}}
+.treffer{display:flex;align-items:center;gap:12px;font-weight:800;font-size:${Math.round(f.faktPx*.78)}px;letter-spacing:.1em;text-transform:uppercase;color:${T.label}}
+.punkt{width:13px;height:13px;border-radius:50%;background:${blau ? FK.weiss : FK.hellblau};box-shadow:0 0 0 6px ${blau ? 'rgba(255,255,255,.22)' : 'rgba(127,162,240,.25)'};flex:none}
+.job{margin-top:${Math.round(f.pad*.3)}px;font-weight:800;font-size:${f.jobPx}px;line-height:1.04;letter-spacing:-.035em;white-space:nowrap;color:${T.job}}
+.job .mwd{font-size:.52em;font-weight:700;letter-spacing:-.01em;color:${T.mwd}}
+h1{margin-top:${Math.round(f.pad*.2)}px;font-weight:800;font-size:${headPx}px;line-height:1.02;letter-spacing:-.035em}
+h1 .hl{color:${T.hl}}
+.nw{white-space:nowrap}
+.sub{margin-top:${Math.round(f.pad*.4)}px;font-weight:500;font-size:${f.subPx}px;line-height:1.4;color:${T.sub}}
+.fakten{display:flex;flex-wrap:wrap;gap:12px 12px;margin-top:${Math.round(f.pad*.5)}px;font-weight:800;font-size:${f.faktPx}px;color:#fff}
+.fakten span{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:${Math.round(f.faktPx*.36)}px ${Math.round(f.faktPx*.7)}px ${Math.round(f.faktPx*.36)}px ${Math.round(f.faktPx*.42)}px;border-radius:999px;
+  background:${T.chipBg};border:1.5px solid ${T.chipRand}}
+.hk{width:${f.faktPx+6}px;height:${f.faktPx+6}px;color:${T.faktIcon};flex:none}
+.liste{list-style:none;margin-top:${Math.round(f.pad*.45)}px;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+.liste li{display:grid;grid-template-columns:${f.listePx+14}px minmax(0,1fr);gap:14px;align-items:center;padding:7px 0;font-weight:700;font-size:${f.listePx}px;line-height:1.25;white-space:nowrap}
+.nr{display:grid;place-items:center;width:${f.listePx+14}px;height:${f.listePx+14}px;border-radius:50%;background:#fff;color:${FK.blau}}
+.nr svg{width:${Math.round(f.listePx*.75)}px;height:${Math.round(f.listePx*.75)}px;stroke-width:3}
+.fuss{margin-top:${Math.round(f.pad*.62)}px;display:flex;align-items:center;gap:24px}
+.cta{display:inline-flex;align-items:center;gap:16px;background:${T.ctaBg};color:${T.ctaTxt};font-weight:800;font-size:${f.ctaPx}px;letter-spacing:-.01em;
+  padding:24px 36px;border-radius:18px;box-shadow:0 18px 40px -16px ${blau ? 'rgba(0,0,0,.45)' : 'rgba(127,162,240,.55)'}}
+.cta svg{width:${f.ctaPx+2}px;height:${f.ctaPx+2}px;stroke-width:2.6}
+.notiz{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:${f.faktPx}px;color:${T.fakt}}
+.notiz .hk{color:${T.faktIcon}}
+${f.quer ? `/* Querformat: Foto randlos rechts über die volle Höhe, Text links direkt auf der Fläche */
+.foto{left:auto;right:0;bottom:0;height:auto;width:${f.fotoBreite}px}
+.logo-pill{left:${f.padX}px;top:${f.padY}px;background:none;padding:0;box-shadow:none;border-radius:0}
+.panel{left:${f.padX}px;right:auto;bottom:${f.padY}px;width:${f.w - f.fotoBreite - f.padX - 56}px;background:none;border:0;border-radius:0;padding:0;overflow:visible;box-shadow:none}
+.panel .bahnen{display:none}
+.bahnen-q{position:absolute;z-index:0;width:1100px;height:1100px;left:${f.w - f.fotoBreite - 760}px;top:-560px;color:${T.bahnen}}
+.bahnen-q .p{fill:${blau ? FK.weiss : FK.hellblau}}
+.karte{left:${f.w - f.fotoBreite + 44}px;top:auto;bottom:${f.padY}px}
+.stoerer{right:auto;left:${f.w - f.fotoBreite - Math.round(S*.4)}px;top:${f.padY - 10}px}` : ''}
+</style></head><body>
+${f.quer ? '<svg class="bahnen-q" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="400" cy="400" r="170"/><circle cx="400" cy="400" r="270"/><circle cx="400" cy="400" r="375"/></g></svg>' : ''}
+<svg class="bahnen2" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="400" cy="400" r="270"/><circle cx="400" cy="400" r="375"/></g></svg>
+<div class="foto"></div>
+<div class="logo-pill">${LOGO_SVG}</div>
+${karte}
+${stoererHtml()}
+<div class="panel">
+  <svg class="bahnen" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="400" cy="400" r="170"/><circle cx="400" cy="400" r="270"/><circle cx="400" cy="400" r="375"/></g><circle class="p" cx="139" cy="470" r="9"/></svg>
+  <div class="treffer"><span class="punkt"></span>${ORT}</div>
+  <div class="job">${JOB}</div>
+  <h1>${m.head}</h1>${sub}${liste}${fakten}
+  <div class="fuss"><div class="cta">In 60 Sek. bewerben${svg('pfeil')}</div><div class="notiz">${HAKEN_KREIS}Ohne Lebenslauf</div></div>
+</div>
+</body></html>`;
+}
+
+/* ---------- Facebook-Seite (Fachkräfte Kompass) ---------- */
+function fbBasis(w, h, extraCss){
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+${FONT}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:${w}px;height:${h}px}
+body{font-family:'Plus Jakarta Sans',sans-serif;color:#fff;background:${FK.nacht};position:relative;overflow:hidden}
+.logo{display:block;color:#fff}
+${extraCss}
+</style></head><body>`;
+}
+
+/* Profilbild: Original-Wortmarke unverändert, mittig – passt in den runden Beschnitt. */
+function profilHtml(){
+  const w = 860;
+  return fbBasis(1080, 1080, `
+.bahnen{position:absolute;width:1500px;height:1500px;left:-210px;top:-210px;color:rgba(127,162,240,.16)}
+.bahnen .p{fill:${FK.hellblau}}
+.logo{position:absolute;width:${w}px;height:${Math.round(w/LOGO_RATIO)}px;left:${(1080-w)/2}px;top:${Math.round((1080 - w/LOGO_RATIO)/2)}px}`)
+  + `<svg class="bahnen" viewBox="0 0 800 800" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="400" cy="400" r="170"/><circle cx="400" cy="400" r="270"/></g></svg>`
+  + LOGO_SVG + `</body></html>`;
+}
+
+/* Titelbild 1640×856: Logo + Claim in der Safe Zone (x 274–1366, y 120–736), unten rechts frei. */
+function titelHtml(){
+  const lw = 520;
+  return fbBasis(1640, 856, `
+.bahnen{position:absolute;width:1300px;height:1300px;right:-430px;top:-520px;color:rgba(127,162,240,.22)}
+.bahnen .p{fill:${FK.hellblau}}
+.bahnen2{position:absolute;width:900px;height:900px;left:-520px;bottom:-560px;color:rgba(127,162,240,.18)}
+.links{position:absolute;left:300px;top:222px;width:560px}
+.logo{width:${lw}px;height:${Math.round(lw/LOGO_RATIO)}px}
+.claim{margin-top:34px;font-weight:800;font-size:66px;line-height:1.02;letter-spacing:-.035em}
+.claim span{color:${FK.hellblau}}
+.zeile{margin-top:30px;display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:.1em;text-transform:uppercase;
+  color:${FK.hellblauTxt};background:rgba(127,162,240,.12);border:1.5px solid rgba(127,162,240,.3);padding:10px 20px 10px 16px;border-radius:999px}
+.zeile::before{content:"";width:10px;height:10px;border-radius:50%;background:${FK.hellblau}}
+.foto-wrap{position:absolute;left:900px;top:180px;width:400px;height:380px}
+.foto-wrap::before{content:"";position:absolute;inset:18px -18px -18px 18px;border-radius:26px;border:3px solid ${FK.hellblau};opacity:.5}
+.foto{position:absolute;inset:0;border-radius:26px;background:url('${bild('PS5X6165.jpg')}') 52% 40%/cover no-repeat;
+  filter:brightness(1.05) saturate(1.1) contrast(1.04);box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.match{position:absolute;left:-110px;bottom:30px;display:flex;gap:12px;align-items:center;background:${FK.nacht};border:1.5px solid rgba(127,162,240,.5);
+  padding:13px 20px 13px 16px;border-radius:16px;font-weight:700;font-size:21px;line-height:1.25;box-shadow:0 24px 50px -20px rgba(0,0,0,.7)}
+.match small{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:${FK.hellblauTxt};font-weight:800}
+.punkt{width:13px;height:13px;border-radius:50%;background:${FK.hellblau};box-shadow:0 0 0 6px rgba(127,162,240,.25);flex:none}
+.stoerer{position:absolute;right:-40px;top:-44px;width:160px;height:160px;border-radius:50%;background:${FK.hellblau};color:${FK.nacht};border:3px solid #fff;transform:rotate(-7deg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 0 0 8px rgba(127,162,240,.35),0 24px 50px -20px rgba(0,0,0,.7)}
+.stoerer b{font-weight:800;font-size:72px;line-height:.84;letter-spacing:-.06em}
+.stoerer em{font-style:normal;margin-top:2px;font-weight:800;font-size:19px;letter-spacing:-.025em}`)
+  + BAHNEN
+  + `<div class="links">${LOGO_SVG}<div class="claim">Dein nächster Job.<br><span>In deiner Nähe.</span></div><div class="zeile">der-fachkraefte-kompass.com</div></div>
+<div class="foto-wrap"><div class="foto"></div><div class="match"><span class="punkt"></span><span><small>Neuer Treffer</small>CNC-Dreher (m/w/d)<br>Deggenhausertal</span></div><div class="stoerer"><b>13</b><em>Monatslöhne</em></div></div>
+</body></html>`;
+}
+
+/* ---------- Rendern ---------- */
+const browser = await chromium.launch();
+const page = await browser.newPage({ deviceScaleFactor: 1 });
+if (CHECK) mkdirSync(CHECK_DIR, { recursive: true });
+mkdirSync(META, { recursive: true }); mkdirSync(FB, { recursive: true });
+let fehler = 0;
+
+async function laden(html, w, h){
+  if (html.includes('undefined')) throw new Error('"undefined" im HTML');
+  writeFileSync(TMP, html);
+  await page.setViewportSize({ width: w, height: h });
+  await page.goto('file://' + TMP);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(120);
+}
+
+for (const m of MOTIVE) for (const [fk, f] of Object.entries(FORMATE)) {
+  const name = `${m.datei}_${f.suffix}.png`;
+  let r, headPx = f.headPx;
+  /* Headline so groß wie möglich: verkleinern, bis alles sauber passt. */
+  for (;;) {
+    await laden(creativeHtml(m, fk, f, headPx), f.w, f.h);
+    r = await page.evaluate(({ reels, fotoMinTop, quer }) => {
+      const $ = s => document.querySelector(s), box = s => $(s).getBoundingClientRect();
+      const h1El = $('h1'), rng = document.createRange(); rng.selectNodeContents(h1El);
+      const h1Zeilen = new Set([...rng.getClientRects()].filter(b => b.width > 2).map(b => Math.round(b.top / 10))).size;
+      const umbruch = h1Zeilen > h1El.querySelectorAll('br').length + 1;
+      if (quer) {
+        /* Textblock mittig zwischen Logo und Unterkante */
+        const lg = box('.logo-pill'), p0 = box('.panel'), unten = parseFloat(getComputedStyle($('.panel')).bottom);
+        const frei = (innerHeight - unten) - (lg.bottom + 44) - p0.height;
+        if (frei > 0) $('.panel').style.bottom = Math.round(unten + frei / 2) + 'px';
+        const panel = box('.panel'), logo = box('.logo-pill'), stoerer = box('.stoerer'), h1 = box('h1');
+        const zeilen = [...document.querySelectorAll('.treffer, .job, h1, .sub, .fakten span, .liste li, .fuss > *')].flatMap(e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; });
+        const breit = zeilen.some(b => b.right > panel.right + 1) || [...document.querySelectorAll('.fuss > *, .fakten span, .liste li')].some(e => e.getBoundingClientRect().right > panel.right + 1);
+        const stoererUeber = zeilen.some(b => b.right > stoerer.left + 10 && b.top < stoerer.bottom - 10 && b.bottom > stoerer.top);
+        return { panelTop: Math.round(panel.top), h1unten: Math.round(h1.bottom), breit: breit || umbruch, stoererUeber, karteKollision: false,
+                 zuHoch: panel.top < logo.bottom + 44, reelsZuTief: false, font: document.fonts.check('800 20px "Plus Jakarta Sans"') };
+      }
+      /* Reels: Text-Karte so weit anheben, dass die Headline über dem Overlay endet */
+      if (reels) {
+        const ueber = $('h1').getBoundingClientRect().bottom - (reels - 10);
+        if (ueber > 0) $('.panel').style.bottom = (parseFloat(getComputedStyle($('.panel')).bottom) + ueber) + 'px';
+      }
+      const panel = box('.panel');
+      /* Foto endet 140 px hinter der Oberkante der Text-Karte */
+      $('.foto').style.height = Math.round(panel.top + 140) + 'px';
+      /* Benefit-Karte links und Störer rechts sitzen direkt über der Text-Karte */
+      const k = $('.karte'); k.style.top = Math.round(panel.top - k.offsetHeight - 24) + 'px';
+      const st = $('.stoerer'); st.style.top = Math.round(panel.top - st.offsetHeight * .72) + 'px';
+      const logo = box('.logo-pill'), karte = box('.karte'), stoerer = box('.stoerer'), h1 = box('h1');
+      const innenRechts = panel.right - 40;
+      const breit = [...document.querySelectorAll('.panel *')].filter(e => !e.closest('svg') || e.classList.contains('hk')).some(e => e.getBoundingClientRect().right > innenRechts + 1);
+      /* tatsächliche Textzeilen (nicht die Blockbreite) gegen den Störer prüfen */
+      const zeilen = [...document.querySelectorAll('.treffer, .job, h1, .sub')].flatMap(e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; });
+      const stoererUeber = zeilen.some(b => b.right > stoerer.left + 10 && b.top < stoerer.bottom - 10 && b.bottom > stoerer.top);
+      const karteKollision = karte.right > stoerer.left - 10 || karte.top < logo.bottom + 30;
+      return { panelTop: Math.round(panel.top), h1unten: Math.round(h1.bottom), breit: breit || umbruch, stoererUeber, karteKollision,
+               zuHoch: panel.top < fotoMinTop, reelsZuTief: reels ? h1.bottom > reels : false,
+               font: document.fonts.check('800 20px "Plus Jakarta Sans"') };
+    }, { reels: f.reels || 0, fotoMinTop: f.fotoMinTop || 0, quer: !!f.quer });
+    if ((r.breit || r.zuHoch || r.reelsZuTief || r.stoererUeber) && headPx > 58) { headPx -= 2; continue; }
+    break;
+  }
+  if (r.breit || r.zuHoch || r.reelsZuTief || r.stoererUeber || r.karteKollision || !r.font) {
+    console.error(`✗ ${name}: zu breit ${r.breit} · Karte zu hoch ${r.zuHoch} (Oberkante ${r.panelTop}) · Headline im Reels-Overlay ${r.reelsZuTief} (y ${r.h1unten}) · Störer über Text ${r.stoererUeber} · Karten-Kollision ${r.karteKollision} · Schrift ${r.font}`);
+    fehler++;
+  }
+  await page.screenshot({ path: join(META, name) });
+  console.log(`✓ meta/${name}  Headline ${headPx}px · Text-Oberkante y ${r.panelTop}`);
+  if (CHECK && fk === '9x16') {
+    await page.evaluate(() => {
+      const z = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;right:0;z-index:99;background:rgba(255,0,0,.28);' + css; document.body.appendChild(d); };
+      z('top:0;height:250px'); z('bottom:0;height:330px');
+      const l = document.createElement('div'); l.style.cssText = 'position:absolute;left:0;right:0;top:1250px;border-top:3px dashed red;z-index:99'; document.body.appendChild(l);
+    });
+    await page.screenshot({ path: join(CHECK_DIR, name) });
+  }
+}
+
+/* Profilbild */
+await laden(profilHtml(), 1080, 1080);
+{
+  const ok = await page.evaluate(() => { const b = document.querySelector('.logo').getBoundingClientRect(); const r = 540;
+    return [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].every(([x, y]) => Math.hypot(x - 540, y - 540) < r - 40); });
+  if (!ok) { console.error('✗ Profilbild: Logo ragt aus dem runden Beschnitt'); fehler++; }
+  await page.screenshot({ path: join(FB, 'profilbild_1080x1080.png') });
+  console.log('✓ facebook/profilbild_1080x1080.png');
+}
+
+/* Titelbild */
+await laden(titelHtml(), 1640, 856);
+{
+  const r = await page.evaluate(() => {
+    const els = [...document.querySelectorAll('.links, .links *, .foto-wrap, .match, .stoerer')].filter(e => !e.closest('svg') || e.classList.contains('logo'));
+    const sicher = els.every(e => { const b = e.getBoundingClientRect(); return b.left >= 274 && b.right <= 1366 && b.top >= 120 && b.bottom <= 736; });
+    const frei = els.every(e => { const b = e.getBoundingClientRect(); return !(b.right > 1100 && b.bottom > 600); });
+    return { sicher, frei };
+  });
+  if (!r.sicher || !r.frei) { console.error(`✗ Titelbild: Safe Zone ${r.sicher} · unten rechts frei ${r.frei}`); fehler++; }
+  await page.screenshot({ path: join(FB, 'titelbild_1640x856.png') });
+  if (CHECK) {
+    await page.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:274px;top:120px;width:1092px;height:616px;border:3px dashed red;z-index:99'; document.body.appendChild(d);
+      const e = document.createElement('div'); e.style.cssText = 'position:absolute;left:1100px;top:600px;right:0;bottom:0;background:rgba(255,0,0,.25);z-index:99'; document.body.appendChild(e); });
+    await page.screenshot({ path: join(CHECK_DIR, 'titelbild.png') });
+  }
+  console.log('✓ facebook/titelbild_1640x856.png');
+}
+
+await browser.close();
+rmSync(TMP, { force: true });
+if (fehler) { console.error(`\n${fehler} Datei(en) mit Layout-Fehler.`); process.exit(1); }
+console.log('\nFertig.');
