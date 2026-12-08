@@ -138,9 +138,8 @@ Bewusst **nicht** verwendet: Fotos mit Firmen-Polos/-Logo und Teamfotos.
 | `PS5X6165.jpg` | Dreher an der Mazatrol-Matrix-Steuerung | Creative 01, FB-Titelbild |
 | `Qualitaetssicherung.jpg` | Prüfen mit dem Messschieber | Creative 02 |
 | `frasen-stengelin-scaled.jpg` | Werkzeugrevolver im Drehzentrum | Creative 03 |
-| `PS5X5712.jpg` | Messen am KMG | Creative 04 |
-| `PS5X6669-scaled.jpg` | Fertigungshalle | Creative 05 |
-| `PS5X6209-1.jpg` | gedrehte Ringe | Creative 06 |
+| `PS5X6669-scaled.jpg` | Fertigungshalle | Creative 04 |
+| `PS5X6209-1.jpg` | gedrehte Ringe | Creative 05 |
 
 Kommen eigene Fotos dazu: in `bilder/` ablegen, in `MOTIVE` in
 `werbemittel/fachkraefte-kompass/build.mjs` den Dateinamen tauschen, neu rendern.
@@ -156,20 +155,25 @@ Die Anzeigen laufen im Design und im Namen von **Fachkräfte Kompass**
 Original-Wortmarke). Kein Name und kein Logo von Stengelin, der Arbeitgeber
 heißt „Familienbetrieb am Bodensee“.
 
-**Das eine krasse Benefit** sitzt als großer, gedrehter Hellblau-Störer auf
-jedem Motiv: **13 Monatslöhne pro Jahr** (12 + 0,5 Urlaubsgeld +
-0,5 Weihnachtsgeld). Damit die übrigen Benefits nicht untergehen, trägt jedes
-Motiv zusätzlich eine weiße Benefit-Karte und eine Reihe Benefit-Chips;
-Motiv 06 listet acht Benefits.
+**Nur die stärksten Benefits.** Das eine krasse Benefit sitzt als großer,
+gedrehter Hellblau-Störer auf jedem Motiv: **13 Monatslöhne pro Jahr**
+(12 + 0,5 Urlaubsgeld + 0,5 Weihnachtsgeld). Daneben laufen nur noch:
+bis 5 % Zulage im Monat (Ø 3,5 %), 30 Tage Urlaub, unbefristeter Vertrag
+(laut stengelin-gmbh.de/karriere) und JobRad; die Liste in Motiv 05 zusätzlich
+die betriebliche Altersvorsorge.
 
-| Motiv | Headline | Benefit-Karte |
-|-------|----------|---------------|
-| 01 | 13 Monatslöhne. Jedes Jahr. | Bis 5 % Zulage – Ø 3,5 % |
-| 02 | Gute Teile. Gutes Geld. | Urlaubs- & Weihnachtsgeld je 0,5 Monatslohn |
-| 03 | Mazatrol ist deine Sprache? | Mazatrol Matrix & Smooth |
-| 04 | 30 Tage Urlaub. Plus 8. | + 8 Tage aus Überstunden |
-| 05 | Arbeiten, wo andere Urlaub machen. | Familienbetrieb am Bodensee, ~80 Kolleg:innen |
-| 06 | Das bekommst du: (8 Benefits) | JobRad |
+Bewusst **nicht** beworben: 8 Tage aus Überstunden (vorher erarbeitet, kein
+Geschenk, liest sich nach Überstunden), Obstkorb, Wasser, Arbeitskleidung,
+Gehörschutz, Essenszuschuss, Feedbackgespräche. Auf der Karriereseite stehen
+weiterhin alle Benefits.
+
+| Motiv | Headline | Benefit-Karte | Chips |
+|-------|----------|---------------|-------|
+| 01 | 13 Monatslöhne. Jedes Jahr. | + bis zu 5 % Zulage | Urlaubsgeld · Weihnachtsgeld · 30 Tage Urlaub |
+| 02 | Gute Teile. Gutes Geld. | Bis 5 % Zulage | 30 Tage Urlaub · Unbefristet · JobRad |
+| 03 | Mazatrol ist deine Sprache? | Mazatrol Matrix & Smooth | Bis 5 % Zulage · 30 Tage Urlaub · Unbefristet |
+| 04 | Arbeiten, wo andere Urlaub machen. | Unbefristeter Vertrag | Bis 5 % Zulage · 30 Tage Urlaub · JobRad |
+| 05 | Das bekommst du: (6 Benefits) | Urlaubs- & Weihnachtsgeld | – |
 
 Dateien (je Motiv drei Formate):
 

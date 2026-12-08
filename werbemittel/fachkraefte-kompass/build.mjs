@@ -66,6 +66,7 @@ const ICON = {
   sonne:   '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
   zahnrad: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   rad:     '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>',
+  schild:  '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
   pin:     '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   haken:   '<path d="M20 6 9 17l-5-5"/>',
   pfeil:   '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
@@ -79,52 +80,48 @@ const BAHNEN = `<svg class="bahnen" viewBox="0 0 800 800" aria-hidden="true"><g 
    Alle Aussagen 1:1 aus dem Briefing (Benefits + Details) bzw. von
    stengelin-gmbh.de (Familienbetrieb, ~80 Mitarbeitende, Bodensee). */
 const MOTIVE = [
+  /* Nur die stärksten Benefits: 13 Monatslöhne (Störer, immer), bis 5 % Zulage,
+     30 Tage Urlaub, unbefristeter Vertrag, JobRad (Liste: + Altersvorsorge).
+     Bewusst weggelassen: 8 Tage aus Überstunden (erarbeitet, kein Geschenk),
+     Obst, Wasser, Arbeitskleidung, Gehörschutz, Essenszuschuss, Feedbackgespräche. */
   {
     datei: '01-13-monatsloehne', theme: 'nacht',
     foto: 'PS5X6165.jpg', pos: { '4x5': '40% 35%', '9x16': '47% 40%', quer: '42% 40%' },
-    karte: { icon: 'prozent', titel: 'Bis 5 % Zulage', text: 'jeden Monat · im Schnitt 3,5 %' },
+    karte: { icon: 'prozent', titel: '+ bis zu 5 % Zulage', text: 'jeden Monat · im Schnitt 3,5 %' },
     head: '13 Monatslöhne.<br><span class="hl">Jedes Jahr.</span>',
     sub: 'Urlaubs- und Weihnachtsgeld: je ein halber Monatslohn obendrauf.',
-    fakten: ['Ø 3,5 % Zulage', '30 Tage Urlaub', 'JobRad']
+    fakten: ['Urlaubsgeld', 'Weihnachtsgeld', '30 Tage Urlaub']
   },
   {
     datei: '02-gute-teile-gutes-geld', theme: 'blau',
     foto: 'Qualitaetssicherung.jpg', pos: { '4x5': '45% 50%', '9x16': '42% 50%', quer: '45% 50%' },
-    karte: { icon: 'geld', titel: 'Urlaubs- &amp; Weihnachtsgeld', text: 'je 0,5 Monatslohn' },
+    karte: { icon: 'prozent', titel: 'Bis 5 % Zulage', text: 'jeden Monat · im Schnitt 3,5 %' },
     head: 'Gute Teile.<br><span class="hl">Gutes Geld.</span>',
     sub: 'Deine Qualität zahlt sich aus: bis zu 5 % Leistungszulage – jeden Monat.',
-    fakten: ['Ø 3,5 % Zulage', '30 + 8 Tage frei', 'Essenszuschuss']
+    fakten: ['30 Tage Urlaub', 'Unbefristet', 'JobRad']
   },
   {
     datei: '03-mazatrol', theme: 'nacht',
     foto: 'frasen-stengelin-scaled.jpg', pos: { '4x5': '50% 40%', '9x16': '50% 35%', quer: '50% 45%' },
     karte: { icon: 'zahnrad', titel: 'Mazatrol Matrix &amp; Smooth', text: 'an modernen Mazak-Drehzentren' },
     head: 'Mazatrol ist<br><span class="hl">deine Sprache?</span>',
-    sub: 'Dann richte ein, fahr die Maschine und prüf deine Teile selbst.',
-    fakten: ['Ø 3,5 % Zulage', '30 + 8 Tage frei', 'JobRad']
+    sub: 'Dann zahlt sie sich hier aus: bis zu 5 % Zulage – jeden Monat.',
+    fakten: ['Bis 5 % Zulage', '30 Tage Urlaub', 'Unbefristet']
   },
   {
-    datei: '04-30-plus-8-tage', theme: 'blau',
-    foto: 'PS5X5712.jpg', pos: { '4x5': '45% 45%', '9x16': '55% 45%', quer: '55% 45%' },
-    karte: { icon: 'sonne', titel: '+ 8 Tage aus Überstunden', text: 'zusätzlich zu 30 Tagen Urlaub' },
-    head: '30 Tage Urlaub.<br><span class="hl">Plus 8.</span>',
-    sub: 'Und fürs Wegfahren gibt’s Urlaubsgeld: ein halber Monatslohn obendrauf.',
-    fakten: ['Ø 3,5 % Zulage', 'JobRad', 'Essenszuschuss']
-  },
-  {
-    datei: '05-wo-andere-urlaub-machen', theme: 'nacht',
+    datei: '04-wo-andere-urlaub-machen', theme: 'blau',
     foto: 'PS5X6669-scaled.jpg', pos: { '4x5': '50% 45%', '9x16': '40% 45%', quer: '45% 45%' },
-    karte: { icon: 'pin', titel: 'Familienbetrieb am Bodensee', text: 'rund 80 Kolleginnen und Kollegen' },
+    karte: { icon: 'schild', titel: 'Unbefristeter Vertrag', text: 'im Familienbetrieb seit 1949' },
     head: 'Arbeiten, wo andere<br><span class="hl">Urlaub machen.</span>',
-    sub: 'Deggenhausertal, wenige Kilometer vom Bodensee – Familienbetrieb seit 1949.',
-    fakten: ['Ø 3,5 % Zulage', '30 + 8 Tage frei', 'JobRad']
+    sub: 'Deggenhausertal, wenige Kilometer vom Bodensee – mit 30 Tagen Urlaub.',
+    fakten: ['Bis 5 % Zulage', '30 Tage Urlaub', 'JobRad']
   },
   {
-    datei: '06-alle-benefits', theme: 'blau',
+    datei: '05-top-benefits', theme: 'nacht',
     foto: 'PS5X6209-1.jpg', pos: { '4x5': '50% 50%', '9x16': '50% 50%', quer: '50% 50%' },
-    karte: { icon: 'rad', titel: 'JobRad', text: 'für Arbeitsweg und Freizeit' },
+    karte: { icon: 'geld', titel: 'Urlaubs- &amp; Weihnachtsgeld', text: 'je ein halber Monatslohn' },
     head: '<span class="hl">Das bekommst du:</span>',
-    liste: ['13 Monatslöhne', 'Bis 5 % Zulage', '30 + 8 Tage frei', 'Essenszuschuss', 'JobRad', 'Betriebl. Altersvorsorge', 'Krankenzusatzversicherung', 'Angepasster Gehörschutz']
+    liste: ['13 Monatslöhne', 'Bis 5 % Zulage', '30 Tage Urlaub', 'Unbefristeter Vertrag', 'JobRad', 'Betriebl. Altersvorsorge']
   }
 ];
 
@@ -134,10 +131,10 @@ const MOTIVE = [
    Button) zusätzlich ab ca. y 1250: Stelle und Headline enden darüber,
    darunter nur Unterzeile, Fakten und CTA. */
 const FORMATE = {
-  '4x5':  { w:1080, h:1350, suffix:'4x5_1080x1350',  rand:36, oben:40,  unten:36,  logoH:34, headPx:84, jobPx:62, subPx:28, faktPx:26, ctaPx:29, listePx:25, pad:44, karteTitel:28, stoerer:280, mitSub:false, fotoMinTop:540 },
-  '9x16': { w:1080, h:1920, suffix:'9x16_1080x1920', rand:36, oben:272, unten:330, logoH:38, headPx:86, jobPx:64, subPx:30, faktPx:27, ctaPx:31, listePx:27, pad:48, karteTitel:29, stoerer:300, mitSub:true,  fotoMinTop:800, reels:1250 },
+  '4x5':  { w:1080, h:1350, suffix:'4x5_1080x1350',  rand:36, oben:40,  unten:36,  logoH:34, headPx:84, jobPx:62, subPx:28, faktPx:26, ctaPx:29, listePx:29, pad:44, karteTitel:28, stoerer:280, mitSub:false, fotoMinTop:540 },
+  '9x16': { w:1080, h:1920, suffix:'9x16_1080x1920', rand:36, oben:272, unten:330, logoH:38, headPx:86, jobPx:64, subPx:30, faktPx:27, ctaPx:31, listePx:31, pad:48, karteTitel:29, stoerer:300, mitSub:true,  fotoMinTop:800, reels:1250 },
   /* Querformat 1,91 : 1 für Facebook- und Instagram-Feed: Text links, Foto randlos rechts */
-  'quer': { w:1920, h:1005, suffix:'quer_1920x1005', quer:true, fotoBreite:1000, padX:80, padY:64, rand:80, oben:64, unten:64, logoH:40, headPx:100, jobPx:62, subPx:28, faktPx:23, ctaPx:29, listePx:25, pad:50, karteTitel:27, stoerer:284, mitSub:true }
+  'quer': { w:1920, h:1005, suffix:'quer_1920x1005', quer:true, fotoBreite:1000, padX:80, padY:64, rand:80, oben:64, unten:64, logoH:40, headPx:100, jobPx:62, subPx:28, faktPx:23, ctaPx:29, listePx:27, pad:50, karteTitel:27, stoerer:284, mitSub:true }
 };
 
 /* ---------- Template ---------- */
