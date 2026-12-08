@@ -154,7 +154,7 @@ function creativeHtml(m, fk, f, headPx){
   const karte  = `<div class="karte"><span class="k-icon">${svg(m.karte.icon)}</span><span class="k-text"><strong>${m.karte.titel}</strong><span>${m.karte.text}</span></span></div>`;
   const fakten = m.fakten ? `<div class="fakten">${m.fakten.map(x => `<span>${HAKEN_KREIS}${x}</span>`).join('')}</div>` : '';
   const liste  = m.liste ? `<ol class="liste">${m.liste.map(x => `<li><span class="nr">${svg('haken')}</span><span>${x}</span></li>`).join('')}</ol>` : '';
-  const sub    = f.mitSub && m.sub ? `<p class="sub">${m.sub.replace(/bis zu (\d+) %/g, 'bis\u00a0zu\u00a0$1\u00a0%').replace(/jeden Monat/g, 'jeden\u00a0Monat').replace(/ – /g, '\u00a0– ').replace(/(Urlaubs- und|Weihnachtsgeld:)/g, '<span class="nw">$1</span>')}</p>` : '';
+  const sub    = f.mitSub && m.sub ? `<p class="sub">${m.sub.replace(/bis zu (\d+) %/g, 'bis\u00a0zu\u00a0$1\u00a0%').replace(/jeden Monat/g, 'jeden\u00a0Monat').replace(/ – /g, '\u00a0– ').replace(/Monatslohn obendrauf/g, 'Monatslohn\u00a0obendrauf').replace(/30 Tagen Urlaub/g, '30\u00a0Tagen\u00a0Urlaub').replace(/(Urlaubs- und|Weihnachtsgeld:)/g, '<span class="nw">$1</span>')}</p>` : '';
 
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
 ${FONT}
