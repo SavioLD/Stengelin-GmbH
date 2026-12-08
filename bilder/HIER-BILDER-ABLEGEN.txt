@@ -1,0 +1,14 @@
+Bildmaterial für Stengelin hier in diesen Ordner hochladen.
+
+Dateinamen sind egal – die Fotos werden danach (Schritt 2) eingebunden:
+- Hero-Bild der Karriereseite (web-optimierter Zuschnitt als bilder/hero.jpg)
+- Meta-Creatives (4:5 / 9:16)
+- Facebook-Profilbild und -Titelbild
+
+Bereits vorhanden (von stengelin-gmbh.de übernommen, unverändert):
+- stengelin_logo.png        Original-Logo, farbig (Topbar)
+- stengelin_logo_weiss.png  Original-Logo mit weißem Schriftzug (Hero, Footer)
+- favicon-32.png / apple-touch-icon.png  Website-Icon
+
+Liegt bilder/hero.jpg vor, nutzt die Seite es automatisch als Hero-Foto.
+Ohne Foto zeigt der Hero den blaugrauen Verlauf mit Logo-Motiv.
