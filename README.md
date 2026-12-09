@@ -194,6 +194,9 @@ Dateien (je Motiv drei Formate):
   1092 × 616, unten rechts frei
 - `werbemittel/werbetexte.txt` – 3 Anzeigentext-Varianten, mit jedem Motiv
   kombinierbar
+- `werbemittel/meta-lead-formular.md` – Meta-Sofortformular zum Reinkopieren:
+  nur die 2 K.-o.-Fragen (Mazatrol, 2-Schicht) als Ja/Nein, Datenschutz-Hinweis,
+  Danke-Seite; abgestimmt auf die automatische K.-o.-Prüfung im Kompass
 
 Neu rendern (prüft Überlauf, Störer-Überdeckung, Reels-Zone, Safe Zones):
 
