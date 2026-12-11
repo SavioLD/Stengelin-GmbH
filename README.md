@@ -82,15 +82,30 @@ Gemessen in Chromium mit Touch-Emulation, kompletter Weg Frage 1 → Bestätigun
 Jeder Schritt passt ohne Scrollen ins Bild, kein Schritt läuft über.
 Kein horizontaler Überlauf von 320 bis 414 px.
 
-## Lead Table
+## Bewerbungseingang (Ländle Kompass)
 
 ```js
-var WEBHOOK_URL = ""; /* <- URL der Lead-Table-Kachel hier eintragen */
+var WEBHOOK_URL = "https://recruiting.laendle-digital.com/api/eingang/ek_s4dArLgiBqg2X8IhFPvoAw0KrJNIYfCH";
 ```
 
-**Die Webhook-URL fehlt noch.** Solange das Feld leer ist, sendet die Seite
-nichts und zeigt beim Absenden eine Fehlermeldung mit der Bewerbungs-Adresse –
-es geht kein Lead stillschweigend verloren.
+Adresse der Stelle „CNC-Dreher (m/w/d)“ im Kompass (Stelle → Einrichtung →
+Karriereseite). Weg einer Bewerbung:
+
+1. Karriereseite → Kompass, **„Neue Bewerber“** bei Stengelin (wird
+   zurückgehalten, geht nicht automatisch zum Kunden).
+2. Prüfung durch uns → „Zum Kunden“ → Kachel/Kundenportal Stengelin.
+3. Alle aktiven Portal-Zugänge von Stengelin bekommen eine E-Mail
+   (Schalter „E-Mail bei neuer Bewerbung“ im Kompass).
+
+Erfolg zeigt die Seite nur, wenn der Kompass den Eingang bestätigt (2xx).
+Bei einem Netzwerkfehler versucht sie es einmal erneut, sonst erscheint die
+Fehlermeldung mit der Bewerbungs-Adresse – es geht kein Lead
+stillschweigend verloren. Der Kompass lässt Aufrufe von jeder Herkunft zu
+(CORS-Vorabprüfung am 11.12.2026: 204, `access-control-allow-origin: *`).
+
+**Achtung:** Jeder vollständige Durchlauf auf der Live-Seite landet als
+echte Bewerbung im Kompass – Tests deshalb lokal gegen einen abgefangenen
+Endpunkt.
 
 Gesendet wird **nur** bei abgeschlossener, qualifizierter Bewerbung, als JSON
 per POST. Jedes Feld genau einmal, Vor- und Nachname getrennt, **kein**
@@ -115,14 +130,16 @@ per POST. Jedes Feld genau einmal, Vor- und Nachname getrennt, **kein**
 }
 ```
 
-Feldnamen nach der Konvention der bestehenden Lead-Table-Anbindungen
-(ALWA, Schanbacher): `vorname`, `nachname`, `telefon`, `email` als
-Standardfelder, alles Weitere als Zusatzfelder.
+Der Kompass erkennt `vorname`, `nachname`, `telefon`, `email` und
+`datenschutz` als Standardfelder; `quelle` und `seite` dienen nur der
+Herkunft. Alles Weitere (Antworten, `nicht_erfuellt`) steht als „Angaben aus
+der Bewerbung“ beim Bewerber.
 
 **Test (gegen abgefangenen Test-Endpunkt):** genau 1 Request je Bewerbung;
 „Max" nur in `vorname`, „Mustermann" nur in `nachname`, Telefon nur in
 `telefon`, E-Mail nur in `email`. K.-o.-Abbrüche (Frage 1 und 2): 0 Requests.
-Der Test mit der echten Kachel folgt, sobald die URL eingetragen ist.
+Fehlerfälle: Server 500 → Fehlermeldung, kein Erfolg; Netzwerk weg → 1
+Wiederholung, dann Fehlermeldung; erst weg, dann ok → Erfolg.
 
 Optional: `WEB3FORMS_KEY` für eine E-Mail-Benachrichtigung je Bewerbung
 (leer = aus).
@@ -206,7 +223,11 @@ node werbemittel/fachkraefte-kompass/build.mjs --check
 
 ## Noch zu prüfen
 
-- **Webhook-URL** der Lead-Table-Kachel eintragen (s. o.)
+- **Kompass:** bei Stengelin „Vorqualifizierung“ bzw. „Erst anrufen“ an,
+  „Nur Kompass (ohne LeadTable)“ an, „E-Mail bei neuer Bewerbung“ an;
+  bei der Stelle Schicht als **Muss**-Kriterium
+- **Meta:** Make-Szenario liefert die Formular-Leads an den Kompass;
+  Formular unter Einstellungen → Meta der Stelle zugeordnet
 - **„Vollzeit"** und **„Früh- und Spätschicht"** sind angenommen (2-Schicht);
   **„Unbefristet"** stammt aus der Benefit-Liste auf stengelin-gmbh.de/karriere
 - „Rückmeldung in 2–3 Werktagen" stammt aus der Karriere-FAQ der Website

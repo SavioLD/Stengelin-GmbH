@@ -703,12 +703,14 @@ footer{padding:52px 0 36px;background:var(--brand-900);color:#dfe7ea}
   "use strict";
 
   /* =====================================================================
-     LEAD TABLE
-     Generic-Webhook der Kachel für "CNC-Dreher (m/w/d)".
+     BEWERBUNGSEINGANG – LÄNDLE KOMPASS
+     Adresse der Stelle "CNC-Dreher (m/w/d)" (Kompass: Stelle → Einrichtung
+     → Karriereseite). Bewerbungen landen zuerst unter "Neue Bewerber" und
+     gehen erst nach Freigabe an den Kunden.
      Gesendet wird AUSSCHLIESSLICH bei vollständiger, qualifizierter
      Bewerbung. K.-o.-Abbrüche verlassen die Seite nie.
      ===================================================================== */
-  var WEBHOOK_URL = ""; /* <- URL der Lead-Table-Kachel hier eintragen */
+  var WEBHOOK_URL = "https://recruiting.laendle-digital.com/api/eingang/ek_s4dArLgiBqg2X8IhFPvoAw0KrJNIYfCH";
 
   /* Optional: E-Mail-Benachrichtigung über Web3Forms. Leer = aus. */
   var WEB3FORMS_KEY = "";
@@ -866,14 +868,15 @@ footer{padding:52px 0 36px;background:var(--brand-900);color:#dfe7ea}
     if (!WEBHOOK_URL){ if (window.console) console.error("WEBHOOK_URL fehlt – Bewerbung wurde nicht gesendet."); errBox.classList.add("is-visible"); return; }
     submitting=true; btnNext.disabled=true; btnNext.textContent="Wird gesendet …"; errBox.classList.remove("is-visible");
     var data=collect(), payload=JSON.stringify(data);
-    fetch(WEBHOOK_URL,{ method:"POST", headers:{ "Content-Type":"application/json" }, body:payload })
-      .then(function(res){ if(!res.ok) throw new Error("HTTP "+res.status); })
-      .catch(function(err){
-        /* Nur wenn der Browser den Aufruf wegen CORS gar nicht erst schicken
-           durfte (TypeError): einmal ohne Preflight erneut senden. */
-        if (err && err.name==="TypeError") return fetch(WEBHOOK_URL,{ method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body:payload });
-        throw err;
-      })
+    function send(){
+      return fetch(WEBHOOK_URL,{ method:"POST", headers:{ "Content-Type":"application/json" }, body:payload })
+        .then(function(res){ if(!res.ok) throw new Error("HTTP "+res.status); });
+    }
+    /* Erfolg nur, wenn der Kompass den Eingang bestätigt (2xx). Bei einem
+       Netzwerkfehler einmal erneut versuchen – sonst Fehlermeldung zeigen.
+       Doppelte Eingänge fängt der Kompass selbst ab. */
+    send()
+      .catch(function(err){ if (err && err.name==="TypeError") return send(); throw err; })
       .then(function(){ notifyEmail(data); finishSuccess(); })
       .catch(function(){
         submitting=false; btnNext.disabled=false; btnNext.textContent="Bewerbung absenden";
